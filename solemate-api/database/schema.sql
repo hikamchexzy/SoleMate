@@ -93,3 +93,5 @@ DROP COLUMN alamat_jemput,
 ADD COLUMN no_hp_kontak VARCHAR(20) NOT NULL AFTER catatan,
 ADD COLUMN tingkat_kekotoran ENUM('ringan', 'sedang', 'berat') NOT NULL DEFAULT 'sedang' AFTER no_hp_kontak;
 ALTER TABLE users ADD COLUMN foto_profil VARCHAR(255) DEFAULT NULL AFTER alamat;
+ALTER TABLE pesanan 
+ADD COLUMN status_bayar ENUM('belum_bayar', 'menunggu_verifikasi', 'lunas') NOT NULL DEFAULT 'menunggu_verifikasi' AFTER status;

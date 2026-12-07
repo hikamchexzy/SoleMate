@@ -45,6 +45,7 @@ export interface Pesanan {
   tingkat_kekotoran: 'ringan' | 'sedang' | 'berat';
   resi_masuk: string | null;
   bukti_bayar: string | null;
+  status_bayar: 'belum_bayar' | 'menunggu_verifikasi' | 'lunas';
   resi_keluar: string | null;
   foto_before: string | null;
   foto_after: string | null;

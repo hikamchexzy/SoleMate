@@ -26,6 +26,7 @@ class _BuatPesananScreenState extends State<BuatPesananScreen> {
   final _picker = ImagePicker();
 
   File? _fotoSepatu;
+  File? _buktiBayar;
   String _tingkatKekotoran = 'sedang'; // Default
   bool _isLoading = false;
   bool _isDataLoaded = false; // Untuk memastikan data No HP sudah dimuat
@@ -99,12 +100,36 @@ class _BuatPesananScreenState extends State<BuatPesananScreen> {
     }
   }
 
+  Future<void> _pilihBuktiBayar() async {
+    try {
+      final pickedFile = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 70,
+      );
+      if (pickedFile != null && mounted) {
+        setState(() => _buktiBayar = File(pickedFile.path));
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengambil bukti bayar: $e')),
+      );
+    }
+  }
+
   void _submitPesanan() async {
     // Validasi jika foto belum diunggah
     if (_fotoSepatu == null) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Harap unggah foto sepatu!')));
+      return;
+    }
+
+    if (_buktiBayar == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Harap unggah bukti pembayaran!')));
       return;
     }
 
@@ -115,6 +140,7 @@ class _BuatPesananScreenState extends State<BuatPesananScreen> {
     final success = await _pesananService.buatPesanan(
       paketId: widget.paket.id,
       fotoSepatu: _fotoSepatu!,
+      buktiBayar: _buktiBayar!,
       noHpKontak: _noHpController.text,
       tingkatKekotoran: _tingkatKekotoran,
       catatan: _catatanController.text,
@@ -285,6 +311,53 @@ class _BuatPesananScreenState extends State<BuatPesananScreen> {
                   prefixIcon: Icon(Icons.note_outlined),
                 ),
                 maxLines: 2,
+              ),
+              SizedBox(height: 24),
+
+              Text(
+                'Unggah Bukti Pembayaran (Transfer/QRIS)',
+                style: GoogleFonts.urbanist(fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              GestureDetector(
+                onTap: _pilihBuktiBayar,
+                child: Container(
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.green.withOpacity(0.3),
+                      width: 2,
+                    ),
+                  ),
+                  child: _buktiBayar != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.file(
+                            _buktiBayar!,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                          ),
+                        )
+                      : Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.payment,
+                                size: 30,
+                                color: Colors.green[700],
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Ketuk untuk unggah bukti bayar',
+                                style: TextStyle(color: Colors.grey[700]),
+                              ),
+                            ],
+                          ),
+                        ),
+                ),
               ),
               SizedBox(height: 32),
 

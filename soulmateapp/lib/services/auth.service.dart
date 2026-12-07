@@ -55,6 +55,10 @@ class AuthService {
         body: jsonEncode({'email': email, 'password': password}),
       );
 
+      // MENCETAK STATUS DAN BODY DARI BACKEND
+      print('STATUS CODE: ${response.statusCode}');
+      print('RESPONSE BODY: ${response.body}');
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final user = data['data']['user'];
@@ -63,25 +67,18 @@ class AuthService {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('token', token);
         await prefs.setString('role', user['role']);
-        await prefs.setString('nama', user['nama']); // <-- Simpan Nama
-        await prefs.setString('email', user['email']); // <-- Simpan Email
-        if (user['no_hp'] != null) {
-          await prefs.setString('no_hp', user['no_hp'].toString());
-        } else {
-          await prefs.remove('no_hp');
-        }
+        await prefs.setString('nama', user['nama']);
+        await prefs.setString('email', user['email']);
         if (user['foto_profil'] != null) {
-          await prefs.setString(
-            'foto_profil',
-            user['foto_profil'],
-          ); // <-- Simpan Foto (jika ada)
-        } else {
-          await prefs.remove('foto_profil');
+          await prefs.setString('foto_profil', user['foto_profil']);
         }
         return true;
+      } else {
+        return false;
       }
-      return false;
     } catch (e) {
+      // MENCETAK ERROR ASLI DARI FLUTTER
+      print('ERROR FLUTTER: $e');
       return false;
     }
   }

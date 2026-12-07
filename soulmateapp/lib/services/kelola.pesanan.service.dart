@@ -47,6 +47,24 @@ class KelolaPesananService {
     }
   }
 
+  Future<bool> verifikasiPembayaran(int pesananId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+
+      final response = await http.put(
+        Uri.parse(
+          '${ApiConfig.baseUrl}/pesanan/$pesananId/pembayaran/verifikasi',
+        ),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      return response.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
+  }
+
   // 3. Upload Foto Before / After
   Future<bool> uploadFoto(int pesananId, String tipe, File foto) async {
     try {

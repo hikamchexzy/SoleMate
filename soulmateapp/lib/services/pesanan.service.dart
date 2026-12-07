@@ -28,6 +28,7 @@ class PesananService {
   Future<bool> buatPesanan({
     required int paketId,
     required File fotoSepatu,
+    required File buktiBayar,
     required String noHpKontak,
     required String tingkatKekotoran,
     String? catatan,
@@ -43,12 +44,12 @@ class PesananService {
       );
 
       request.headers['Authorization'] = 'Bearer $token';
-      
+
       request.fields['paket_id'] = paketId.toString();
       request.fields['no_hp_kontak'] = noHpKontak;
       request.fields['tingkat_kekotoran'] = tingkatKekotoran;
       request.fields['total_harga'] = totalHarga.toString();
-      
+
       if (catatan != null && catatan.isNotEmpty) {
         request.fields['catatan'] = catatan;
       }
@@ -56,9 +57,20 @@ class PesananService {
       request.files.add(
         await http.MultipartFile.fromPath('foto_sepatu', fotoSepatu.path),
       );
+      request.files.add(
+        await http.MultipartFile.fromPath('bukti_bayar', buktiBayar.path),
+      );
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await request.send().timeout(
+        Duration(seconds: 30),
+        onTimeout: () {
+          throw Exception('Request timed out');
+        },
+      );
       final response = await http.Response.fromStream(streamedResponse);
+
+      print('Response Status: ${response.statusCode}');
+      print('Response Body: ${response.body}');
 
       if (response.statusCode == 201) {
         return true;

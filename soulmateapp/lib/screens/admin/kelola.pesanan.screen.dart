@@ -96,6 +96,56 @@ class _KelolaPesananScreenState extends State<KelolaPesananScreen> {
                       fit: BoxFit.cover,
                     ),
                   ],
+                  SizedBox(height: 16),
+                  Text(
+                    'Bukti Pembayaran:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 8),
+                  if (pesanan['bukti_bayar'] != null)
+                    Image.network(
+                      pesanan['bukti_bayar'],
+                      height: 150,
+                      fit: BoxFit.cover,
+                    )
+                  else
+                    Text('Bukti pembayaran belum diunggah.'),
+                  SizedBox(height: 16),
+                  Text(
+                    'Status Pembayaran: ${(pesanan['status_bayar'] ?? 'menunggu_verifikasi').toString().replaceAll('_', ' ').toUpperCase()}',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  if (pesanan['bukti_bayar'] != null &&
+                      pesanan['status_bayar'] != 'lunas') ...[
+                    SizedBox(height: 8),
+                    ElevatedButton.icon(
+                      icon: Icon(Icons.check_circle),
+                      label: Text('Tandai LUNAS'),
+                      onPressed: () async {
+                        final success = await _service.verifikasiPembayaran(
+                          pesanan['id'],
+                        );
+                        if (!context.mounted || !mounted) return;
+                        if (success) {
+                          Navigator.pop(context);
+                          _refreshData();
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Pembayaran berhasil diverifikasi.',
+                              ),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Gagal memverifikasi pembayaran.'),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
                   SizedBox(height: 24),
 
                   // Tombol Aksi

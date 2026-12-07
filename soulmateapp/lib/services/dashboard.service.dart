@@ -5,23 +5,34 @@ import '../config/api.config.dart';
 
 class DashboardService {
   Future<Map<String, dynamic>> getStatistik() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('token');
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
 
-      final response = await http.get(
-        Uri.parse('${ApiConfig.baseUrl}/dashboard'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/dashboard'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['data'];
-      } else {
-        throw Exception('Gagal mengambil statistik');
+    final body = jsonDecode(response.body);
+    if (response.statusCode == 200) {
+      if (body is Map<String, dynamic> &&
+          body['data'] is Map<String, dynamic>) {
+        return body['data'] as Map<String, dynamic>;
       }
-    } catch (e) {
-      throw Exception('Error: $e');
+      throw const FormatException('Format respons dashboard tidak valid');
     }
+
+    final message = body is Map<String, dynamic>
+        ? body['message']?.toString()
+        : null;
+    final details = body is Map<String, dynamic>
+        ? body['errors']?.toString()
+        : null;
+    final errorMessage = [
+      'HTTP ${response.statusCode}',
+      if (message != null && message.isNotEmpty) message,
+      if (details != null && details.isNotEmpty) details,
+    ].join(': ');
+    throw Exception(errorMessage);
   }
 }

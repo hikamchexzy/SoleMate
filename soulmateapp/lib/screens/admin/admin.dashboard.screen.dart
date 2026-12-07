@@ -107,7 +107,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           child: _buildStatCard(
                             'Total Pendapatan',
                             currencyFormatter.format(
-                              data['total_pendapatan'] ?? 0,
+                              num.parse('${data['total_pendapatan'] ?? 0}'),
                             ),
                             Icons.account_balance_wallet,
                             Color(0xFFFDE68A), // Kuning Pastel
@@ -154,12 +154,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       subtitle: 'Update status & upload foto sepatu',
                       icon: Icons.receipt_long,
                       color: Colors.orange,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => KelolaPesananScreen(),
-                        ),
-                      ),
+                      onTap: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => KelolaPesananScreen(),
+                          ),
+                        );
+                        if (!mounted) return;
+                        setState(() {
+                          _futureStatistik = _dashboardService.getStatistik();
+                        });
+                      },
                     ),
                   ),
 
