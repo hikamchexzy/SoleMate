@@ -148,19 +148,80 @@ class _RiwayatPesananScreenState extends State<RiwayatPesananScreen> {
                           'Tanggal: ${DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(pesanan['tanggal_pesan']))}',
                         ),
 
-                        // Opsional: Tampilkan Foto Sepatu Awal (jika ada)
+                        // --- FOTO AWAL DARI PELANGGAN ---
                         if (pesanan['foto_sepatu'] != null) ...[
                           SizedBox(height: 12),
+                          Text('Foto Kondisi Awal:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey[700])),
+                          SizedBox(height: 4),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: Image.network(
                               pesanan['foto_sepatu'],
-                              height: 100,
+                              height: 120,
                               width: double.infinity,
                               fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) => Container(
+                                height: 120, color: Colors.grey[300], child: Icon(Icons.broken_image),
+                              ),
                             ),
                           ),
                         ],
+
+                        // --- FOTO BEFORE & AFTER DARI ADMIN ---
+                        if (pesanan['foto_before'] != null || pesanan['foto_after'] != null) ...[
+                          SizedBox(height: 16),
+                          Divider(),
+                          Text('Dokumentasi Cuci:', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                          SizedBox(height: 8),
+                          Row(
+                            children: [
+                              // Foto Before
+                              if (pesanan['foto_before'] != null)
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      Text('Sebelum (Before)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                      SizedBox(height: 4),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.network(
+                                          pesanan['foto_before'], 
+                                          height: 100, 
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, error, stackTrace) => Container(height: 100, color: Colors.grey[300], child: Icon(Icons.broken_image)),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              
+                              // Jarak antara Before dan After
+                              if (pesanan['foto_before'] != null && pesanan['foto_after'] != null)
+                                SizedBox(width: 16),
+                              
+                              // Foto After
+                              if (pesanan['foto_after'] != null)
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      Text('Sesudah (After)', style: TextStyle(fontSize: 12, color: Colors.green, fontWeight: FontWeight.bold)),
+                                      SizedBox(height: 4),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.network(
+                                          pesanan['foto_after'], 
+                                          height: 100, 
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, error, stackTrace) => Container(height: 100, color: Colors.grey[300], child: Icon(Icons.broken_image)),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                        // ----------------------------------------
                       ],
                     ),
                   ),
